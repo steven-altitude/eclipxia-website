@@ -610,3 +610,32 @@ img { display: block; }
 .seguridad .why-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 32px; }
 @media (max-width: 1023px) { .seguridad .why-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .seguridad .why-grid { grid-template-columns: 1fr; } }
+
+/* Carpeta Maestra (producto de entrada) */
+.carpeta { position: relative; z-index: 1; border-top: 1px solid rgba(255,255,255,.06); }
+.carpeta-inner { max-width: 1180px; margin: 0 auto; padding: 110px 32px; }
+.carpeta-head .eyebrow { display: block; margin-bottom: 16px; }
+.carpeta-head .section-h2 { max-width: 20ch; }
+.carpeta-head .svc-note { margin-top: 20px; max-width: 62ch; }
+.carpeta-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-top: 52px; align-items: start; }
+.carpeta-mods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.carpeta-mod { background: #1A1B21; border: 1px solid rgba(255,255,255,.07); border-radius: 18px; padding: 28px 26px; }
+.carpeta-mod h3 { font-size: 1.2rem; font-weight: 500; color: #F2F2F4; letter-spacing: -.01em; }
+.carpeta-mod p { margin-top: 10px; font-size: .95rem; line-height: 1.55; color: #9D9DA6; }
+.carpeta-mod .carpeta-result { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.07); color: #C8C8CE; }
+.carpeta-side { background: #222329; border: 1px solid rgba(255,255,255,.14); border-radius: 20px; padding: 34px 30px; }
+.carpeta-price { font-size: 2rem; font-weight: 500; letter-spacing: -.02em; color: #F6F6F8; }
+.carpeta-time { margin-top: 6px; font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #8A8A92; }
+.carpeta-steps { margin: 26px 0 0; padding: 0; list-style: none; counter-reset: cp; display: grid; gap: 14px; }
+.carpeta-steps li { counter-increment: cp; position: relative; padding-left: 34px; font-size: .95rem; line-height: 1.5; color: #9D9DA6; }
+.carpeta-steps li::before { content: counter(cp, decimal-leading-zero); position: absolute; left: 0; top: 1px; font-family: 'Geist Mono', monospace; font-size: 12px; color: #8A8A92; }
+.carpeta-steps strong { display: block; color: #F2F2F4; font-weight: 500; }
+.carpeta-own { margin-top: 24px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.08); font-size: .92rem; line-height: 1.5; color: #C8C8CE; }
+.carpeta-cta { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.carpeta-cta .svc-cta-link { margin-top: 0; }
+@media (max-width: 960px) { .carpeta-grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .carpeta-inner { padding: 80px 22px; }
+  .carpeta-mods { grid-template-columns: 1fr; }
+}
+

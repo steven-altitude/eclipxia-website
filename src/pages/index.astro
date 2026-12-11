@@ -21,6 +21,7 @@ const marqueePhrases = [
   'Auditoría de facturas',
   'Reportes en vivo',
   'Ingreso de personal',
+  'Carpeta Maestra',
 ];
 const marqueeLoop = [...marqueePhrases, ...marqueePhrases];
 
@@ -73,6 +74,20 @@ const services = [
     body: 'Cuando la herramienta que necesitas no existe, la construimos: portales y paneles internos con IA integrada desde el primer día.',
     meta: 'Entregamos · Portales · Paneles internos',
   },
+];
+
+// Carpeta Maestra: producto de entrada (consultoria + estructura en la nube del cliente).
+const carpetaModulos = [
+  { title: 'Marca y propuestas', body: 'Logos, colores, fotos, tono de voz, plantillas y propuestas ganadoras.', result: 'Propuestas y presentaciones en marca en minutos.' },
+  { title: 'Clientes y cuentas', body: 'Ficha por cliente, historial, acuerdos y reuniones.', result: '"¿Qué le prometimos a este cliente?" respondido al instante.' },
+  { title: 'Procesos y manuales', body: 'Procedimientos, políticas y manuales técnicos.', result: 'Inducción rápida y consultas sin interrumpir al jefe.' },
+  { title: 'Dirección', body: 'Indicadores, decisiones y reportes.', result: 'Resúmenes ejecutivos bajo demanda.' },
+];
+const carpetaPasos = [
+  ['Diagnóstico', 'Qué preguntas se hacen a diario, qué documentos existen y quién debe ver qué.'],
+  ['Construcción', 'La IA clasifica tu material y diseñamos las carpetas, los mapas y las recetas.'],
+  ['Capacitación', 'Una sesión práctica por área, con casos reales de tu empresa.'],
+  ['Curaduría mensual', 'Opcional: mantenemos la carpeta ordenada y sumamos módulos.'],
 ];
 
 const security = [
@@ -223,6 +238,44 @@ const year = new Date().getFullYear();
           <p class="cta-q">¿No sabes por dónde empezar?</p>
           <a href={MAILTO_DIAG} class="svc-cta-link">Solicita un diagnóstico &rarr;</a>
         </article>
+      </div>
+    </section>
+
+    <!-- ===================== CARPETA MAESTRA ===================== -->
+    <section id="carpeta-maestra" class="carpeta" data-reveal>
+      <div class="carpeta-inner">
+        <div class="carpeta-head">
+          <p class="eyebrow">Producto de entrada · Carpeta Maestra</p>
+          <h2 class="section-h2">La IA que ya pagas, trabajando como tu mejor empleado.</h2>
+          <p class="svc-note">Ordenamos el conocimiento de tu negocio (marca, clientes y procesos) dentro del SharePoint, OneDrive o Google Drive que ya tienes, para que Copilot, ChatGPT, Claude o Gemini respondan con tu criterio. Sin instalar sistemas nuevos y sin amarrarte a ningún proveedor.</p>
+        </div>
+
+        <div class="carpeta-grid">
+          <div class="carpeta-mods">
+            {carpetaModulos.map((m) => (
+              <article class="carpeta-mod" data-reveal>
+                <h3>{m.title}</h3>
+                <p>{m.body}</p>
+                <p class="carpeta-result">{m.result}</p>
+              </article>
+            ))}
+          </div>
+
+          <aside class="carpeta-side" data-reveal>
+            <p class="carpeta-price">Desde USD 1.500</p>
+            <p class="carpeta-time">Lista en 2 a 4 semanas · Por módulos</p>
+            <ol class="carpeta-steps">
+              {carpetaPasos.map(([t, d]) => (
+                <li><strong>{t}</strong><span>{d}</span></li>
+              ))}
+            </ol>
+            <p class="carpeta-own">Tu conocimiento queda en tu nube, no en nuestra plataforma ni en la de ningún proveedor de IA.</p>
+            <div class="carpeta-cta">
+              <a href={WHATSAPP_URL} class="btn-pill-lg" target="_blank" rel="noopener noreferrer">Quiero mi Carpeta Maestra &rarr;</a>
+              <a href="/blog/carpeta-maestra-ia-empresa/" class="svc-cta-link">Cómo funciona &rarr;</a>
+            </div>
+          </aside>
+        </div>
       </div>
     </section>
 
