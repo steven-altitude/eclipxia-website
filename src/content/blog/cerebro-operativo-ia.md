@@ -1,20 +1,20 @@
 ---
-title: "Carpeta Maestra: cómo ordenar el conocimiento de tu empresa para que la IA trabaje bien"
-seoTitle: "Carpeta Maestra: IA con el conocimiento de tu empresa"
+title: "Cerebro operativo IA: cómo ordenar el conocimiento de tu empresa para que la IA trabaje bien"
+seoTitle: "Cerebro operativo IA: la IA que conoce tu empresa"
 description: "Tu equipo ya usa inteligencia artificial, pero cada uno a su manera. Así se ordena el conocimiento de la empresa en SharePoint o Drive para que la IA que ya pagas responda con tu marca, tus clientes y tus procesos."
-seoDescription: "Qué es una Carpeta Maestra, cómo ordenar el conocimiento de tu empresa en SharePoint o Drive para que Copilot, ChatGPT o Claude trabajen con tu criterio, y cuánto cuesta."
+seoDescription: "Qué es el Cerebro operativo IA, cómo ordenar el conocimiento de tu empresa en SharePoint o Drive para que Copilot, ChatGPT o Claude trabajen con tu criterio, y cuánto cuesta."
 date: "2026-12-11"
 author: "Eclipxia"
 category: "Estrategia de IA"
-tags: ["carpeta maestra", "ia para empresas", "copilot con sharepoint", "chatgpt para empresas", "conocimiento de la empresa"]
-image: "/blog/carpeta-maestra-ia-empresa.jpg"
+tags: ["cerebro operativo ia", "ia para empresas", "copilot con sharepoint", "chatgpt para empresas", "conocimiento de la empresa"]
+image: "/blog/cerebro-operativo-ia.jpg"
 imageAlt: "Carpetas de una empresa perfectamente ordenadas junto a una laptop, con líneas de luz que sugieren a la IA leyendo el conocimiento organizado"
 draft: false
 ---
 
 Tu equipo ya usa inteligencia artificial. El problema es que cada persona la usa a su manera: uno le pega un párrafo del manual, otro le pide una propuesta sin contexto y un tercero recibe un texto genérico que no suena a tu empresa. La IA no está fallando. Simplemente no sabe nada de tu negocio.
 
-La **Carpeta Maestra** resuelve eso sin instalar sistemas nuevos: ordenamos el conocimiento de tu empresa (tu marca, tus clientes, tus procesos) dentro del SharePoint, OneDrive o Google Drive que ya tienes, para que la IA que ya pagas trabaje con tu criterio.
+El **Cerebro operativo IA** resuelve eso sin instalar sistemas nuevos: ordenamos el conocimiento de tu empresa (tu marca, tus clientes, tus procesos) dentro del SharePoint, OneDrive o Google Drive que ya tienes, para que la IA que ya pagas trabaje con tu criterio.
 
 ## El problema no es la IA, es el desorden
 
@@ -26,7 +26,7 @@ Cuando la IA no conoce la empresa, pasan tres cosas:
 
 La mayoría de empresas no necesita más agentes ni más plataformas. Necesita que su información esté bien organizada y que la IA sepa dónde buscar.
 
-## Qué es una Carpeta Maestra
+## Qué es el Cerebro operativo IA
 
 Es una estructura de carpetas diseñada para que una IA pueda leerla y usarla. Tiene tres piezas:
 
@@ -38,7 +38,7 @@ El cambio de fondo es simple: en lugar de copiar y pegar contexto en cada conver
 
 ## Por qué funciona con la IA que ya tienes
 
-Copilot de Microsoft 365, ChatGPT, Claude y Gemini ya pueden leer carpetas de SharePoint, OneDrive o Google Drive. La Carpeta Maestra aprovecha eso:
+Copilot de Microsoft 365, ChatGPT, Claude y Gemini ya pueden leer carpetas de SharePoint, OneDrive o Google Drive. El Cerebro operativo IA aprovecha eso:
 
 - **Sin infraestructura nueva:** no hay servidores, licencias adicionales ni sistemas que aprobar.
 - **Sin depender de un proveedor:** la misma carpeta funciona con cualquier modelo. Si mañana cambias de herramienta, el conocimiento se queda.
@@ -66,7 +66,7 @@ El mismo modelo sirve para cualquier negocio que maneja muchos clientes: escuela
 
 ## Permisos: lo que no puede faltar
 
-Una carpeta compartida con la IA puede exponer información sensible si se diseña mal: sueldos, evaluaciones de personal o contratos confidenciales. Por eso la Carpeta Maestra **nunca es una sola carpeta con todo**. Se separa por área y usa los permisos nativos de SharePoint o Google Drive: cada persona, y la IA que usa esa persona, solo ve lo que su cargo le permite.
+Una carpeta compartida con la IA puede exponer información sensible si se diseña mal: sueldos, evaluaciones de personal o contratos confidenciales. Por eso el Cerebro operativo IA **nunca es una sola carpeta con todo**. Se separa por área y usa los permisos nativos de SharePoint o Google Drive: cada persona, y la IA que usa esa persona, solo ve lo que su cargo le permite.
 
 Si tus documentos incluyen datos personales de clientes o empleados, revisa también lo que exige la ley ecuatoriana en [IA y datos personales en Ecuador](/blog/ia-segura-empresas-ecuador-datos-personales/).
 
@@ -81,20 +81,20 @@ En un proyecto típico de 2 a 4 semanas:
 
 Nuestro valor no es la herramienta: es el **diseño de la estructura** según cómo trabaja tu empresa.
 
-## Carpeta Maestra o cerebro corporativo
+## Cerebro operativo IA o cerebro corporativo privado
 
-| | Carpeta Maestra | Cerebro corporativo |
+| | Cerebro operativo IA | Cerebro corporativo privado |
 |---|---|---|
 | Para quién | Equipos de 5 a 50 personas que ya usan Copilot, ChatGPT o Claude | Empresas con mucha documentación y más de 100 usuarios |
 | Infraestructura | Ninguna: usa tu nube | Servidor privado con búsqueda en documentos |
 | Tiempo | 2 a 4 semanas | 1 a 3 meses |
 | Papel | Producto de entrada | Producto premium |
 
-Cuando el volumen de documentos o el número de usuarios crece, la Carpeta Maestra es la base natural para dar el siguiente paso: un [asistente de IA con los documentos de tu empresa](/blog/asistente-de-ia-con-documentos-de-la-empresa/) instalado en tu propio servidor.
+Cuando el volumen de documentos o el número de usuarios crece, el Cerebro operativo IA es la base natural para dar el siguiente paso: un [asistente de IA con los documentos de tu empresa](/blog/asistente-de-ia-con-documentos-de-la-empresa/) instalado en tu propio servidor.
 
 ## Cuánto cuesta
 
-Una Carpeta Maestra cuesta **entre USD 1.500 y 3.500**, según el número de módulos y el volumen de material a ordenar. La curaduría mensual es opcional y se cotiza aparte. No hay licencias ni servidores adicionales: funciona con la IA que tu empresa ya paga.
+Un Cerebro operativo IA cuesta **entre USD 1.500 y 3.500**, según el número de módulos y el volumen de material a ordenar. La curaduría mensual es opcional y se cotiza aparte. No hay licencias ni servidores adicionales: funciona con la IA que tu empresa ya paga.
 
 ## Empieza por un módulo
 
