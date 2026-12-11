@@ -1,0 +1,20 @@
+---
+import { getCollection } from 'astro:content';
+import BlogPost from '../../../components/BlogPost.astro';
+import { paths } from '../../../i18n';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blogEn', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      alternates: { es: paths.post('es', post.data.es), en: paths.post('en', post.id) },
+    },
+  }));
+}
+
+const { post, alternates } = Astro.props;
+---
+
+<BlogPost lang="en" post={post} alternates={alternates} />

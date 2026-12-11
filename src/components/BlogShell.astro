@@ -1,48 +1,24 @@
 ---
-// Marco de las paginas del blog: nav fija y footer con el mismo lenguaje del
-// landing. El landing es una sola pagina con anclas, asi que aqui los enlaces
-// apuntan a /#seccion.
-import { PHONE_DISPLAY, WHATSAPP_URL } from '../layouts/BaseLayout.astro';
+// Marco de las paginas internas (blog, casos, servicios, nosotros): nav fija,
+// menu movil con selector de idioma y footer. Mismo lenguaje del landing.
+import SiteNav from './SiteNav.astro';
+import SiteFooter from './SiteFooter.astro';
+import { paths, type Lang } from '../i18n';
 
-const year = new Date().getFullYear();
+export interface Props {
+  lang?: Lang;
+  /** Pagina equivalente en el otro idioma; por defecto, la portada del otro idioma */
+  switchHref?: string;
+}
+const { lang = 'es', switchHref } = Astro.props;
+const other: Lang = lang === 'es' ? 'en' : 'es';
 ---
 
 <div class="page blog-page">
   <div aria-hidden="true" class="grain"></div>
-
-  <nav class="nav scrolled blog-nav">
-    <a href="/" class="nav-logo" aria-label="Eclipxia inicio">
-      <img src="/eclipxia-logo.png" alt="Eclipxia" />
-    </a>
-    <div class="blog-nav-links">
-      <a href="/#servicios" class="nav-link blog-nav-hide">Servicios</a>
-      <a href="/casos/" class="nav-link">Casos</a>
-      <a href="/blog/" class="nav-link">Blog</a>
-      <a href={WHATSAPP_URL} class="btn-pill" target="_blank" rel="noopener noreferrer">Contactar</a>
-    </div>
-  </nav>
-
+  <SiteNav lang={lang} variant="page" switchHref={switchHref ?? paths.home(other)} />
   <main class="blog-main">
     <slot />
   </main>
-
-  <footer class="footer">
-    <div class="footer-top">
-      <div class="footer-brand">
-        <img src="/eclipxia-logo.png" alt="Eclipxia — Inteligencia artificial para empresas en Ecuador" />
-        <p>Inteligencia artificial aplicada a los problemas reales de tu empresa.</p>
-      </div>
-      <div class="footer-meta">
-        <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">WhatsApp {PHONE_DISPLAY}</a>
-        <a href="mailto:hola@eclipxia.com">hola@eclipxia.com</a>
-        <p>Edificio Xima. Piso 2. Oficina 218.<br />Samborondón, Ecuador.</p>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <div class="footer-bottom-inner">
-        <span>&copy; {year} Eclipxia</span>
-        <span>Inteligencia artificial para empresas</span>
-      </div>
-    </div>
-  </footer>
+  <SiteFooter lang={lang} />
 </div>

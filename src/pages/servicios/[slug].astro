@@ -1,0 +1,11 @@
+---
+import ServicePage from '../../components/ServicePage.astro';
+import { serviceIds, serviceSlugs } from '../../i18n';
+
+export function getStaticPaths() {
+  return serviceIds.map((id) => ({ params: { slug: serviceSlugs[id].es }, props: { id } }));
+}
+const { id } = Astro.props;
+---
+
+<ServicePage lang="es" id={id} />

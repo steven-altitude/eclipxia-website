@@ -1,0 +1,125 @@
+---
+// Detalle de un caso (ES y EN)
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BlogShell from './BlogShell.astro';
+import { SITE, absUrl, htmlLang, paths, ui, WHATSAPP_URLS, type Lang } from '../i18n';
+import { blogText } from '../i18n/blog';
+
+export interface Props {
+  lang: Lang;
+  caso: any;
+  next?: any;
+  alternates?: { es?: string; en?: string };
+}
+const { lang, caso, next, alternates } = Astro.props;
+const t = blogText[lang];
+const { Content } = await render(caso);
+const d = caso.data;
+
+const url = absUrl(paths.caso(lang, caso.id));
+const image = d.image ? new URL(d.image, SITE).href : undefined;
+
+const caseLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.summary,
+  inLanguage: htmlLang(lang),
+  mainEntityOfPage: url,
+  url,
+  ...(image ? { image } : {}),
+  about: { '@type': 'Organization', name: d.client },
+  author: { '@type': 'Organization', name: 'Eclipxia', url: SITE + '/' },
+  publisher: { '@id': SITE + '/#organization' },
+  articleSection: t.articleSection,
+  keywords: d.services.join(', '),
+};
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: ui[lang].home, item: absUrl(paths.home(lang)) },
+    { '@type': 'ListItem', position: 2, name: t.casesName, item: absUrl(paths.cases(lang)) },
+    { '@type': 'ListItem', position: 3, name: d.client, item: url },
+  ],
+};
+const other: Lang = lang === 'es' ? 'en' : 'es';
+const switchHref = alternates?.[other] ?? paths.cases(other);
+---
+
+<BaseLayout
+  lang={lang}
+  alternates={alternates}
+  title={`${d.seoTitle ?? t.caseSeo(d.client)} | Eclipxia`}
+  description={d.summary}
+  canonical={url}
+  ogImage={image}
+  ogType="article"
+  jsonLd={[caseLd, breadcrumbLd]}
+>
+  <BlogShell lang={lang} switchHref={switchHref}>
+    <article class="post case">
+      <header class="post-head">
+        <nav class="post-crumbs" aria-label={ui[lang].breadcrumb}>
+          <a href={paths.home(lang)}>{ui[lang].home}</a><span aria-hidden="true">/</span><a href={paths.cases(lang)}>{t.casesName}</a>
+        </nav>
+        <p class="eyebrow">{d.client} · {d.sector}</p>
+        <h1 class="post-h1">{d.title}</h1>
+        <p class="post-lede">{d.summary}</p>
+        {d.services.length > 0 && (
+          <ul class="case-tags">
+            {d.services.map((s: string) => <li>{s}</li>)}
+          </ul>
+        )}
+      </header>
+
+      {d.metrics.length > 0 && (
+        <dl class="case-metrics">
+          {d.metrics.map((m: { value: string; label: string }) => (
+            <div class="case-metric">
+              <dt>{m.label}</dt>
+              <dd>{m.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      <div class="prose case-prose">
+        <Content />
+      </div>
+
+      <section class="case-ai" aria-labelledby="case-ai-h">
+        <p class="eyebrow">{t.aiEyebrow}</p>
+        <h2 id="case-ai-h" class="case-ai-h">{t.aiH}</h2>
+        <div class="case-ai-grid">
+          <div class="case-ai-item">
+            <span class="proc-chip">01</span>
+            <h3>{t.aiBuild}</h3>
+            <p>{d.aiBuild}</p>
+          </div>
+          <div class="case-ai-item">
+            <span class="proc-chip">02</span>
+            <h3>{t.aiUse(d.client)}</h3>
+            <p>{d.aiUse}</p>
+          </div>
+        </div>
+      </section>
+
+      {d.note && <p class="case-note">{d.note}</p>}
+
+      <aside class="post-cta">
+        <p class="post-cta-q">{t.caseCtaQ}</p>
+        <p class="post-cta-p">{t.caseCtaP}</p>
+        <a href={WHATSAPP_URLS[lang]} class="btn-pill btn-pill-lg" target="_blank" rel="noopener noreferrer">{t.postCtaBtn}</a>
+      </aside>
+
+      {next && next.id !== caso.id && (
+        <a class="case-next" href={paths.caso(lang, next.id)}>
+          <span class="eyebrow">{t.nextCase}</span>
+          <span class="case-next-title">{next.data.client}: {next.data.title}</span>
+        </a>
+      )}
+    </article>
+  </BlogShell>
+</BaseLayout>

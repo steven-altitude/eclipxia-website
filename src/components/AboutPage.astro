@@ -1,0 +1,81 @@
+---
+// Nosotros / About (ES y EN)
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BlogShell from './BlogShell.astro';
+import { SITE, absUrl, htmlLang, paths, ui, WHATSAPP_URLS, type Lang } from '../i18n';
+import { aboutCopy } from '../i18n/about';
+
+export interface Props { lang: Lang }
+const { lang } = Astro.props;
+const other: Lang = lang === 'es' ? 'en' : 'es';
+const a = aboutCopy[lang];
+const url = absUrl(paths.about(lang));
+const alternates = { es: paths.about('es'), en: paths.about('en') };
+
+const aboutLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: a.seoTitle,
+  description: a.seoDescription,
+  url,
+  inLanguage: htmlLang(lang),
+  mainEntity: { '@id': SITE + '/#organization' },
+};
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: ui[lang].home, item: absUrl(paths.home(lang)) },
+    { '@type': 'ListItem', position: 2, name: a.breadcrumb, item: url },
+  ],
+};
+---
+
+<BaseLayout lang={lang} alternates={alternates} title={a.seoTitle} description={a.seoDescription} canonical={url} jsonLd={[aboutLd, breadcrumbLd]}>
+  <BlogShell lang={lang} switchHref={paths.about(other)}>
+    <div class="sp">
+      <header class="sp-hero">
+        <nav class="post-crumbs" aria-label={ui[lang].breadcrumb}>
+          <a href={paths.home(lang)}>{ui[lang].home}</a><span aria-hidden="true">/</span><span>{a.breadcrumb}</span>
+        </nav>
+        <p class="eyebrow">{a.eyebrow}</p>
+        <h1 class="sp-h1">{a.h1}</h1>
+        <p class="sp-lede">{a.lede}</p>
+      </header>
+
+      <section class="sp-sec" aria-labelledby="ab-story">
+        <p class="eyebrow">{a.storyEyebrow}</p>
+        <div class="sp-split">
+          <h2 class="sp-h2" id="ab-story">{a.storyH2}</h2>
+          <div class="sp-text">{a.story.map((p) => <p>{p}</p>)}</div>
+        </div>
+      </section>
+
+      <section class="sp-sec" aria-labelledby="ab-how">
+        <p class="eyebrow">{a.howEyebrow}</p>
+        <h2 class="sp-h2" id="ab-how">{a.howH2}</h2>
+        <div class="sp-cards">
+          {a.how.map((h) => (
+            <article class="sp-card"><h3>{h.title}</h3><p>{h.body}</p></article>
+          ))}
+        </div>
+      </section>
+
+      <section class="sp-sec" aria-labelledby="ab-clients">
+        <p class="eyebrow">{a.clientsEyebrow}</p>
+        <h2 class="sp-h2" id="ab-clients">{a.clientsH2}</h2>
+        <p class="sp-lede">{a.clientsLede}</p>
+        <ul class="sp-clients">
+          {a.clients.map((c) => <li>{c.name}<span>{c.what}</span></li>)}
+        </ul>
+        <a class="sp-related-link" href={paths.cases(lang)}>{a.casesLink} &rarr;</a>
+      </section>
+
+      <aside class="post-cta">
+        <p class="post-cta-q">{a.ctaQ}</p>
+        <p class="post-cta-p">{a.ctaP}</p>
+        <a href={WHATSAPP_URLS[lang]} class="btn-pill btn-pill-lg" target="_blank" rel="noopener noreferrer" data-cta="about_cta">{a.ctaBtn}</a>
+      </aside>
+    </div>
+  </BlogShell>
+</BaseLayout>

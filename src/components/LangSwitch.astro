@@ -1,0 +1,22 @@
+---
+// Selector ES / EN. Lleva a la pagina equivalente y el script global de
+// BaseLayout guarda la cookie `lang` y envia el evento language_switch.
+import { otherLang, type Lang } from '../i18n';
+import { ui } from '../i18n';
+
+export interface Props {
+  lang: Lang;
+  /** URL de la pagina equivalente en el otro idioma */
+  href: string;
+}
+const { lang, href } = Astro.props;
+const to = otherLang(lang);
+const labels: Record<Lang, string> = { es: 'ES', en: 'EN' };
+const names: Record<Lang, string> = { es: 'Español', en: 'English' };
+---
+
+<span class="lang-switch" role="group" aria-label={ui[lang].langAria}>
+  <span class="lang-cur" aria-current="true">{labels[lang]}</span>
+  <span class="lang-sep" aria-hidden="true">/</span>
+  <a href={href} hreflang={to === 'es' ? 'es-EC' : 'en-US'} lang={to} data-lang-switch={to} aria-label={names[to]}>{labels[to]}</a>
+</span>

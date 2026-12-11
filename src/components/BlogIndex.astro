@@ -1,0 +1,54 @@
+---
+// Listado del blog (ES y EN)
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BlogShell from './BlogShell.astro';
+import { absUrl, paths, type Lang } from '../i18n';
+import { blogText } from '../i18n/blog';
+
+export interface Props {
+  lang: Lang;
+  posts: { id: string; data: { title: string; description: string; category: string; date: Date } }[];
+  alternates?: { es?: string; en?: string };
+  switchHref?: string;
+}
+const { lang, alternates, switchHref } = Astro.props;
+const posts = [...Astro.props.posts].sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const t = blogText[lang];
+const fmt = (d: Date) => d.toLocaleDateString(t.dateLocale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<BaseLayout
+  lang={lang}
+  alternates={alternates}
+  title={t.blogIndexTitle}
+  description={t.blogIndexDesc}
+  canonical={absUrl(paths.blog(lang))}
+>
+  <BlogShell lang={lang} switchHref={switchHref}>
+    <header class="blog-hero">
+      <p class="eyebrow">{t.blogName}</p>
+      <h1 class="blog-h1">{t.blogH1}</h1>
+      <p class="blog-lede">{t.blogLede}</p>
+    </header>
+
+    {posts.length === 0 ? (
+      <p class="blog-empty">{t.blogEmpty}</p>
+    ) : (
+      <ul class="blog-list">
+        {posts.map((post) => (
+          <li>
+            <a class="blog-card" href={paths.post(lang, post.id)}>
+              <span class="blog-card-meta">
+                <span>{post.data.category}</span>
+                <time datetime={post.data.date.toISOString()}>{fmt(post.data.date)}</time>
+              </span>
+              <span class="blog-card-title">{post.data.title}</span>
+              <span class="blog-card-desc">{post.data.description}</span>
+              <span class="blog-card-more" aria-hidden="true">{t.readMore} &rarr;</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </BlogShell>
+</BaseLayout>

@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import CasePage from '../../../components/CasePage.astro';
+import { paths } from '../../../i18n';
+
+export async function getStaticPaths() {
+  const casos = (await getCollection('casosEn', ({ data }) => !data.draft)).sort(
+    (a, b) => a.data.order - b.data.order,
+  );
+  return casos.map((caso, i) => ({
+    params: { slug: caso.id },
+    props: {
+      caso,
+      next: casos[(i + 1) % casos.length],
+      alternates: { es: paths.caso('es', caso.data.es), en: paths.caso('en', caso.id) },
+    },
+  }));
+}
+
+const { caso, next, alternates } = Astro.props;
+---
+
+<CasePage lang="en" caso={caso} next={next} alternates={alternates} />

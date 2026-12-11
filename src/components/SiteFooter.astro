@@ -1,0 +1,28 @@
+---
+import { PHONE_DISPLAY, WHATSAPP_URLS, mailto, ui, type Lang } from '../i18n';
+
+export interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <img src="/eclipxia-logo.png" alt={t.footerLogoAlt} />
+      <p>{t.footerTagline}</p>
+    </div>
+    <div class="footer-meta">
+      <a href={WHATSAPP_URLS[lang]} target="_blank" rel="noopener noreferrer">{t.whatsappLabel} {PHONE_DISPLAY}</a>
+      <a href={mailto(lang)}>hola@eclipxia.com</a>
+      <p>{t.address}<br />{t.addressCity}</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-bottom-inner">
+      <span>&copy; {year} Eclipxia</span>
+      <span>{t.footerBottom}</span>
+    </div>
+  </div>
+</footer>

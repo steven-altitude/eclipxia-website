@@ -1,0 +1,14 @@
+---
+import { getCollection } from 'astro:content';
+import BlogIndex from '../../../components/BlogIndex.astro';
+import { paths } from '../../../i18n';
+
+const posts = await getCollection('blogEn', ({ data }) => !data.draft);
+---
+
+<BlogIndex
+  lang="en"
+  posts={posts}
+  alternates={{ es: paths.blog('es'), en: paths.blog('en') }}
+  switchHref={paths.blog('es')}
+/>

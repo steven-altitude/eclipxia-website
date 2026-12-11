@@ -1,0 +1,202 @@
+---
+// Pagina de servicio reutilizable (ES y EN). Datos en src/i18n/services.ts.
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BlogShell from './BlogShell.astro';
+import { SITE, absUrl, htmlLang, paths, serviceIds, ui, WHATSAPP_URLS, type Lang, type ServiceId } from '../i18n';
+import { serviceCopy, serviceLabels } from '../i18n/services';
+
+export interface Props { lang: Lang; id: ServiceId }
+const { lang, id } = Astro.props;
+const other: Lang = lang === 'es' ? 'en' : 'es';
+const s = serviceCopy[lang][id];
+const L = serviceLabels[lang];
+const url = absUrl(paths.service(lang, id));
+const alternates = { es: paths.service('es', id), en: paths.service('en', id) };
+
+// Caso relacionado: ES por id; EN buscando la entrada cuyo `es` coincide.
+let caso: any = null;
+if (lang === 'es') {
+  caso = (await getCollection('casos')).find((c) => c.id === s.caseEs) ?? null;
+} else {
+  caso = (await getCollection('casosEn', ({ data }) => !data.draft)).find((c) => c.data.es === s.caseEs) ?? null;
+}
+// Articulo relacionado (si existe en este idioma)
+let post: any = null;
+if (s.blogEs) {
+  if (lang === 'es') post = (await getCollection('blog', ({ data }) => !data.draft)).find((p) => p.id === s.blogEs) ?? null;
+  else post = (await getCollection('blogEn', ({ data }) => !data.draft)).find((p) => p.data.es === s.blogEs) ?? null;
+}
+
+const org = { '@id': SITE + '/#organization' };
+const serviceLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: s.name,
+  description: s.seoDescription,
+  url,
+  inLanguage: htmlLang(lang),
+  provider: org,
+  serviceType: s.name,
+  areaServed:
+    lang === 'es'
+      ? [{ '@type': 'Country', name: 'Ecuador' }]
+      : [
+          { '@type': 'City', name: 'Miami' },
+          { '@type': 'State', name: 'Florida' },
+          { '@type': 'Country', name: 'United States' },
+          { '@type': 'Country', name: 'Ecuador' },
+          { '@type': 'Place', name: 'Latin America' },
+        ],
+  ...(s.offer
+    ? {
+        offers: {
+          '@type': 'AggregateOffer',
+          priceCurrency: 'USD',
+          lowPrice: s.offer.low,
+          highPrice: s.offer.high,
+          url,
+        },
+      }
+    : {}),
+};
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: htmlLang(lang),
+  mainEntity: s.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: ui[lang].home, item: absUrl(paths.home(lang)) },
+    { '@type': 'ListItem', position: 2, name: ui[lang].nav.services, item: absUrl(paths.home(lang) + '#servicios') },
+    { '@type': 'ListItem', position: 3, name: s.name, item: url },
+  ],
+};
+const others = serviceIds.filter((x) => x !== id);
+---
+
+<BaseLayout
+  lang={lang}
+  alternates={alternates}
+  title={s.seoTitle}
+  description={s.seoDescription}
+  canonical={url}
+  jsonLd={[serviceLd, faqLd, breadcrumbLd]}
+>
+  <BlogShell lang={lang} switchHref={paths.service(other, id)}>
+    <div class="sp" data-service-view={id}>
+      <header class="sp-hero">
+        <nav class="post-crumbs" aria-label={ui[lang].breadcrumb}>
+          <a href={paths.home(lang)}>{ui[lang].home}</a><span aria-hidden="true">/</span><a href={`${paths.home(lang)}#servicios`}>{ui[lang].nav.services}</a>
+        </nav>
+        <p class="eyebrow">{s.eyebrow}</p>
+        <h1 class="sp-h1">{s.h1}</h1>
+        <p class="sp-lede">{s.lede}</p>
+        <div class="sp-hero-cta">
+          <a href={WHATSAPP_URLS[lang]} class="btn-pill-lg" target="_blank" rel="noopener noreferrer" data-cta="service_hero">{L.heroBtn} &rarr;</a>
+          <span class="sp-price">{s.price}</span>
+        </div>
+      </header>
+
+      <section class="sp-sec" aria-labelledby="sp-problem">
+        <p class="eyebrow">{L.problem}</p>
+        <div class="sp-split">
+          <h2 class="sp-h2" id="sp-problem">{s.problemTitle}</h2>
+          <div class="sp-text">
+            {s.problem.map((p) => <p>{p}</p>)}
+          </div>
+        </div>
+      </section>
+
+      <section class="sp-sec" aria-labelledby="sp-includes">
+        <p class="eyebrow">{L.includes}</p>
+        <h2 class="sp-h2" id="sp-includes">{s.name}</h2>
+        <div class="sp-cards">
+          {s.includes.map((i) => (
+            <article class="sp-card">
+              <h3>{i.title}</h3>
+              <p>{i.body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="sp-sec" aria-labelledby="sp-steps">
+        <p class="eyebrow">{L.steps}</p>
+        <h2 class="sp-h2" id="sp-steps">{lang === 'es' ? 'De la primera conversación a la entrega.' : 'From first conversation to delivery.'}</h2>
+        <ol class="sp-steps">
+          {s.steps.map((st, n) => (
+            <li class="sp-step">
+              <span class="proc-chip">{String(n + 1).padStart(2, '0')}</span>
+              <h3>{st.title}</h3>
+              <p>{st.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="sp-sec" aria-labelledby="sp-audience">
+        <p class="eyebrow">{L.audience}</p>
+        <div class="sp-split">
+          <h2 class="sp-h2" id="sp-audience">{lang === 'es' ? 'Pensado para empresas como la tuya.' : 'Built for businesses like yours.'}</h2>
+          <ul class="sp-points">
+            {s.audience.map((a) => <li>{a}</li>)}
+          </ul>
+        </div>
+      </section>
+
+      <section class="sp-sec" aria-labelledby="sp-faq">
+        <p class="eyebrow">{L.faq}</p>
+        <h2 class="sp-h2" id="sp-faq">{s.name}: {lang === 'es' ? 'lo que nos preguntan.' : 'what people ask us.'}</h2>
+        <div class="sp-faq">
+          {s.faqs.map((f) => (
+            <details>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section class="sp-sec" aria-labelledby="sp-related">
+        <p class="eyebrow">{L.related}</p>
+        <h2 class="sp-h2" id="sp-related">{lang === 'es' ? 'Así se ve en una empresa real.' : 'What it looks like in a real company.'}</h2>
+        <div class="sp-related">
+          {caso ? (
+            <a class="case-card" href={paths.caso(lang, caso.id)}>
+              <span class="blog-card-meta"><span>{caso.data.client}</span><span>{caso.data.sector}</span></span>
+              <span class="blog-card-title">{caso.data.title}</span>
+              <span class="blog-card-desc">{caso.data.summary}</span>
+              <span class="blog-card-more" aria-hidden="true">{L.viewCase} &rarr;</span>
+            </a>
+          ) : (
+            <a class="sp-related-link" href={paths.cases(lang)}>{L.allCases} &rarr;</a>
+          )}
+          {post && (
+            <a class="sp-related-link" href={paths.post(lang, post.id)}>{L.relatedRead}: {post.data.title} &rarr;</a>
+          )}
+        </div>
+      </section>
+
+      <aside class="post-cta">
+        <p class="post-cta-q">{L.cta}</p>
+        <p class="post-cta-p">{L.ctaP}</p>
+        <a href={WHATSAPP_URLS[lang]} class="btn-pill btn-pill-lg" target="_blank" rel="noopener noreferrer" data-cta="service_cta">{L.ctaBtn}</a>
+      </aside>
+
+      <section class="sp-sec">
+        <p class="eyebrow">{L.others}</p>
+        <div class="sp-others">
+          {others.map((o) => <a href={paths.service(lang, o)}>{serviceCopy[lang][o].name}</a>)}
+        </div>
+      </section>
+    </div>
+  </BlogShell>
+</BaseLayout>

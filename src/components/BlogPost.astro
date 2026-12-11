@@ -1,0 +1,94 @@
+---
+// Articulo del blog (ES y EN)
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BlogShell from './BlogShell.astro';
+import { SITE, absUrl, htmlLang, paths, ui, WHATSAPP_URLS, type Lang } from '../i18n';
+import { blogText } from '../i18n/blog';
+
+export interface Props {
+  lang: Lang;
+  post: any;
+  alternates?: { es?: string; en?: string };
+}
+const { lang, post, alternates } = Astro.props;
+const t = blogText[lang];
+const { Content } = await render(post);
+const d = post.data;
+
+const url = absUrl(paths.post(lang, post.id));
+const image = d.image ? new URL(d.image, SITE).href : undefined;
+const fmt = (date: Date) => date.toLocaleDateString(t.dateLocale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: d.title,
+  description: d.seoDescription ?? d.description,
+  datePublished: d.date.toISOString(),
+  dateModified: (d.updated ?? d.date).toISOString(),
+  inLanguage: htmlLang(lang),
+  mainEntityOfPage: url,
+  url,
+  ...(image ? { image } : {}),
+  author: { '@type': 'Organization', name: d.author, url: SITE + '/' },
+  publisher: { '@id': SITE + '/#organization' },
+  articleSection: d.category,
+  keywords: d.tags.join(', '),
+};
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: ui[lang].home, item: absUrl(paths.home(lang)) },
+    { '@type': 'ListItem', position: 2, name: t.blogName, item: absUrl(paths.blog(lang)) },
+    { '@type': 'ListItem', position: 3, name: d.title, item: url },
+  ],
+};
+const other: Lang = lang === 'es' ? 'en' : 'es';
+// Sin version en el otro idioma, el selector lleva al listado del blog de ese idioma.
+const switchHref = alternates?.[other] ?? paths.blog(other);
+---
+
+<BaseLayout
+  lang={lang}
+  alternates={alternates}
+  title={`${d.seoTitle ?? d.title} | Eclipxia`}
+  description={d.seoDescription ?? d.description}
+  canonical={url}
+  ogImage={image}
+  ogType="article"
+  jsonLd={[articleLd, breadcrumbLd]}
+>
+  <BlogShell lang={lang} switchHref={switchHref}>
+    <article class="post" data-blog-slug={post.id}>
+      <header class="post-head">
+        <nav class="post-crumbs" aria-label={ui[lang].breadcrumb}>
+          <a href={paths.home(lang)}>{ui[lang].home}</a><span aria-hidden="true">/</span><a href={paths.blog(lang)}>{t.blogName}</a>
+        </nav>
+        <p class="eyebrow">{d.category}</p>
+        <h1 class="post-h1">{d.title}</h1>
+        <p class="post-lede">{d.description}</p>
+        <p class="post-meta">
+          <time datetime={d.date.toISOString()}>{fmt(d.date)}</time>
+          {d.updated && <span>{t.updated} {fmt(d.updated)}</span>}
+          <span>{d.author}</span>
+        </p>
+      </header>
+
+      {image && (
+        <img class="post-cover" src={d.image} alt={d.imageAlt ?? d.title} width="1200" height="630" />
+      )}
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <aside class="post-cta">
+        <p class="post-cta-q">{t.postCtaQ}</p>
+        <p class="post-cta-p">{t.postCtaP}</p>
+        <a href={WHATSAPP_URLS[lang]} class="btn-pill btn-pill-lg" target="_blank" rel="noopener noreferrer">{t.postCtaBtn}</a>
+      </aside>
+    </article>
+  </BlogShell>
+</BaseLayout>

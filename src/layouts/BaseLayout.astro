@@ -2,8 +2,13 @@
 import '../styles/global.css';
 import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
+import { PHONE_E164 as PHONE, PHONE_DISPLAY as PHONE_D, WHATSAPP_URLS, absUrl, htmlLang, ui, type Lang } from '../i18n';
 
 export interface Props {
+  /** Idioma de la pagina: fija <html lang>, metas y JSON-LD */
+  lang?: Lang;
+  /** URLs (ruta o absolutas) de cada version; con ambas se emite hreflang es-EC / en-US / x-default (= ingles) */
+  alternates?: { es?: string; en?: string };
   title?: string;
   description?: string;
   canonical?: string;
@@ -15,24 +20,40 @@ export interface Props {
   noindex?: boolean;
 }
 
+const DEFAULTS = {
+  es: {
+    title: 'Inteligencia Artificial para Empresas en Ecuador | Eclipxia',
+    description: 'Inteligencia artificial privada para empresas en Ecuador: una IA que conoce tus documentos y procesos, y agentes que automatizan tu operación, en tu propio servidor.',
+  },
+  en: {
+    title: 'AI Operating System for Business | AI Consulting in Miami & the US | Eclipxia',
+    description: 'Eclipxia builds an AI operating system for your business: private AI that knows your documents and processes, plus agents that automate operations. AI consulting for Miami and the US.',
+  },
+};
+
 const {
-  title = 'Inteligencia Artificial para Empresas en Ecuador | Eclipxia',
-  description = 'Inteligencia artificial privada para empresas en Ecuador: una IA que conoce tus documentos y procesos, y agentes que automatizan tu operación, en tu propio servidor.',
-  canonical = 'https://www.eclipxia.com/',
+  lang = 'es',
+  alternates,
+  title = DEFAULTS[lang].title,
+  description = DEFAULTS[lang].description,
+  canonical = lang === 'es' ? 'https://www.eclipxia.com/' : 'https://www.eclipxia.com/en/',
   ogImage = 'https://www.eclipxia.com/eclipxia-logo.png',
   ogType = 'website',
   jsonLd: pageJsonLd,
   noindex = false,
 } = Astro.props;
+const isEn = lang === 'en';
+const altUrls = alternates?.es && alternates?.en ? { es: absUrl(alternates.es), en: absUrl(alternates.en) } : null;
 const extraLd = pageJsonLd ? (Array.isArray(pageJsonLd) ? pageJsonLd : [pageJsonLd]) : [];
 
 // Punto de contacto principal: WhatsApp.
-export const PHONE_E164 = '+593985479274';
-export const PHONE_DISPLAY = '+593 98 547 9274';
-export const WHATSAPP_URL =
-  'https://wa.me/593985479274?text=Hola%20Eclipxia%2C%20quiero%20informaci%C3%B3n%20sobre%20sus%20servicios%20de%20IA.';
+export const PHONE_E164 = PHONE;
+export const PHONE_DISPLAY = PHONE_D;
+export const WHATSAPP_URL = WHATSAPP_URLS.es;
+const waUrl = WHATSAPP_URLS[lang];
+const t = ui[lang];
 
-const keywords = [
+const keywordsEs = [
   'inteligencia artificial Ecuador',
   'consultoría de inteligencia artificial Ecuador',
   'IA para empresas Ecuador',
@@ -42,8 +63,21 @@ const keywords = [
   'agencia de inteligencia artificial Ecuador',
   'Eclipxia',
 ].join(', ');
+const keywordsEn = [
+  'AI operating system for business',
+  'AI OS for business',
+  'AI consulting Miami',
+  'AI consultant Miami',
+  'AI automation agency Miami',
+  'private AI for business',
+  'AI knowledge base for business',
+  'ChatGPT with company documents',
+  'Copilot with company documents',
+  'Eclipxia',
+].join(', ');
+const keywords = isEn ? keywordsEn : keywordsEs;
 
-const serviceCatalog: [string, string][] = [
+const serviceCatalogEs: [string, string][] = [
   ['Cerebro corporativo privado', 'IA que conoce los documentos, procedimientos y datos de tu empresa, instalada en tu propio servidor, con permisos por cargo y fuentes citadas.'],
   ['Agentes de IA para operaciones', 'Agentes que ejecutan procesos administrativos de varios pasos: auditoría de facturas, ingreso de personal y reportes en vivo.'],
   ['Cerebro operativo IA', 'Ordenamos el conocimiento de tu empresa en SharePoint, OneDrive o Google Drive para que Copilot, ChatGPT, Claude o Gemini trabajen con tu marca, tus clientes y tus procesos.'],
@@ -52,7 +86,17 @@ const serviceCatalog: [string, string][] = [
   ['Plataformas a medida con IA', 'Portales y paneles internos con inteligencia artificial integrada.'],
 ];
 
-const jsonLd = {
+const serviceCatalogEn: [string, string][] = [
+  ['AI Operating Brain', 'An AI operating system for your business: your brand, clients and processes organized in the SharePoint, OneDrive or Google Drive you already use, so Copilot, ChatGPT, Claude or Gemini work with your criteria.'],
+  ['Private AI Brain', 'AI that knows your company documents, procedures and data, installed on your own server, with role-based permissions and cited sources.'],
+  ['AI Agents for Operations', 'Agents that run multi-step back-office processes: invoice audits, employee onboarding and live reporting.'],
+  ['AI Assessment', 'Prioritized AI use cases and a roadmap grounded in your business.'],
+  ['AI Team Training', 'Hands-on workshops so your team uses AI in real work without exposing company information.'],
+  ['Custom AI Platforms', 'Internal portals and dashboards with AI built in from day one.'],
+];
+const serviceCatalog = isEn ? serviceCatalogEn : serviceCatalogEs;
+
+const jsonLdEs = {
   '@context': 'https://schema.org',
   '@type': 'ProfessionalService',
   '@id': 'https://www.eclipxia.com/#organization',
@@ -115,10 +159,59 @@ const jsonLd = {
     })),
   },
 };
+
+const jsonLdEn = {
+  ...jsonLdEs,
+  alternateName: 'Eclipxia: AI Consulting and Engineering',
+  url: 'https://www.eclipxia.com/en/',
+  sameAs: [WHATSAPP_URLS.en],
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'customer service',
+    telephone: PHONE_E164,
+    email: 'hola@eclipxia.com',
+    areaServed: ['US', 'EC'],
+    availableLanguage: ['en', 'es'],
+  },
+  slogan: 'Artificial intelligence that moves your business.',
+  inLanguage: 'en-US',
+  areaServed: [
+    { '@type': 'City', name: 'Miami' },
+    { '@type': 'State', name: 'Florida' },
+    { '@type': 'Country', name: 'United States' },
+    { '@type': 'Country', name: 'Ecuador' },
+    { '@type': 'Place', name: 'Latin America' },
+  ],
+  knowsAbout: [
+    'AI operating system for business',
+    'AI consulting',
+    'AI automation',
+    'AI team training',
+    'Custom AI software development',
+    'Retrieval-augmented generation (RAG)',
+    'Private AI on company infrastructure',
+    'AI agents for back-office operations',
+  ],
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'AI consulting and engineering services',
+    itemListElement: serviceCatalogEn.map(([name, desc]) => ({
+      '@type': 'Offer',
+      itemOffered: {
+        '@type': 'Service',
+        name,
+        description: desc,
+        areaServed: ['Miami', 'Florida', 'United States', 'Latin America'],
+        provider: { '@id': 'https://www.eclipxia.com/#organization' },
+      },
+    })),
+  },
+};
+const jsonLd = isEn ? jsonLdEn : jsonLdEs;
 ---
 
 <!DOCTYPE html>
-<html lang="es-EC">
+<html lang={htmlLang(lang)}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -129,6 +222,13 @@ const jsonLd = {
     <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
     <meta name="google-site-verification" content="ahqm2V5tqRV9NV5XVrZWuiNnZXwyeLYJnfH2QJK8IPU" />
     <link rel="canonical" href={canonical} />
+    {altUrls && (
+      <>
+        <link rel="alternate" hreflang="es-EC" href={altUrls.es} />
+        <link rel="alternate" hreflang="en-US" href={altUrls.en} />
+        <link rel="alternate" hreflang="x-default" href={altUrls.en} />
+      </>
+    )}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
     <!-- Local / geo signals -->
@@ -139,13 +239,14 @@ const jsonLd = {
 
     <!-- Open Graph -->
     <meta property="og:type" content={ogType} />
-    <meta property="og:locale" content="es_EC" />
+    <meta property="og:locale" content={isEn ? 'en_US' : 'es_EC'} />
+    {altUrls && <meta property="og:locale:alternate" content={isEn ? 'es_EC' : 'en_US'} />}
     <meta property="og:site_name" content="Eclipxia" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:alt" content="Eclipxia — Inteligencia artificial para empresas en Ecuador" />
+    <meta property="og:image:alt" content={isEn ? 'Eclipxia: AI consulting and engineering for business' : 'Eclipxia — Inteligencia artificial para empresas en Ecuador'} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
@@ -190,6 +291,70 @@ const jsonLd = {
         });
       })();
     </script>
+
+    <!-- Eventos GA4: whatsapp_click, email_click, cta_click, language_switch, service_view, blog_read_75.
+         Sin datos personales: solo ubicacion del clic, idioma y slugs publicos. -->
+    <script is:inline>
+      (function () {
+        var lang = (document.documentElement.lang || 'es').slice(0, 2);
+        window.dataLayer = window.dataLayer || [];
+        function send(name, params) {
+          params = params || {};
+          params.lang = lang;
+          if (typeof window.gtag === 'function') window.gtag('event', name, params);
+          else window.dataLayer.push(['event', name, params]);
+        }
+        function where(el) {
+          var d = el.closest('[data-cta]');
+          if (d && d.getAttribute('data-cta')) return d.getAttribute('data-cta');
+          if (el.closest('.wa-fab')) return 'floating_button';
+          if (el.closest('footer')) return 'footer';
+          if (el.closest('.mobile-menu')) return 'mobile_menu';
+          if (el.closest('nav')) return 'nav';
+          if (el.closest('.post-cta')) return 'post_cta';
+          var sec = el.closest('section[id], header[id]');
+          if (sec && sec.id) return sec.id;
+          return 'page';
+        }
+        document.addEventListener('click', function (ev) {
+          var a = ev.target && ev.target.closest ? ev.target.closest('a') : null;
+          if (!a) return;
+          var href = a.getAttribute('href') || '';
+          if (a.hasAttribute('data-lang-switch')) {
+            var to = a.getAttribute('data-lang-switch');
+            try { document.cookie = 'lang=' + to + '; path=/; max-age=31536000; samesite=lax'; } catch (e) {}
+            send('language_switch', { to: to });
+            return;
+          }
+          var loc = where(a);
+          if (href.indexOf('wa.me') !== -1) send('whatsapp_click', { location: loc });
+          else if (href.indexOf('mailto:') === 0) send('email_click', { location: loc });
+          if (a.matches('.btn-pill, .btn-pill-lg, .btn-pill-ghost, .mm-btn, [data-cta]')) send('cta_click', { location: loc });
+        }, true);
+
+        document.addEventListener('DOMContentLoaded', function () {
+          var sv = document.querySelector('[data-service-view]');
+          if (sv) send('service_view', { service: sv.getAttribute('data-service-view') });
+
+          var post = document.querySelector('[data-blog-slug]');
+          if (post) {
+            var fired = false;
+            var check = function () {
+              if (fired) return;
+              var r = post.getBoundingClientRect();
+              var seen = window.innerHeight - r.top;
+              if (r.height > 0 && seen / r.height >= 0.75) {
+                fired = true;
+                window.removeEventListener('scroll', check);
+                send('blog_read_75', { slug: post.getAttribute('data-blog-slug') });
+              }
+            };
+            window.addEventListener('scroll', check, { passive: true });
+            check();
+          }
+        });
+      })();
+    </script>
   </head>
   <body>
     <slot />
@@ -197,10 +362,10 @@ const jsonLd = {
     <!-- Botón flotante de WhatsApp — punto de contacto principal -->
     <a
       class="wa-fab"
-      href={WHATSAPP_URL}
+      href={waUrl}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`Escríbenos por WhatsApp al ${PHONE_DISPLAY}`}
+      aria-label={t.waAria(PHONE_DISPLAY)}
     >
       <svg class="wa-fab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />

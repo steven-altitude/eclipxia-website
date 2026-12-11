@@ -1,0 +1,72 @@
+---
+// Nav fija + menu movil, en ambos idiomas. variant="home": anclas de la portada
+// y estado "scrolled" al desplazar. variant="page": paginas internas (siempre con fondo).
+import { getCollection } from 'astro:content';
+import LangSwitch from './LangSwitch.astro';
+import { paths, ui, WHATSAPP_URLS, type Lang } from '../i18n';
+
+export interface Props {
+  lang: Lang;
+  variant?: 'home' | 'page';
+  /** Pagina equivalente en el otro idioma */
+  switchHref: string;
+}
+const { lang, variant = 'page', switchHref } = Astro.props;
+const t = ui[lang];
+const home = paths.home(lang);
+const isHome = variant === 'home';
+
+const hasBlog =
+  lang === 'es'
+    ? (await getCollection('blog', ({ data }) => !data.draft)).length > 0
+    : (await getCollection('blogEn', ({ data }) => !data.draft)).length > 0;
+const hasCasos =
+  lang === 'es'
+    ? (await getCollection('casos', ({ data }) => !data.draft)).length > 0
+    : (await getCollection('casosEn', ({ data }) => !data.draft)).length > 0;
+
+const links: { label: string; href: string }[] = [
+  { label: t.nav.services, href: isHome ? '#servicios' : `${home}#servicios` },
+  ...(hasCasos ? [{ label: t.nav.cases, href: paths.cases(lang) }] : []),
+  ...(isHome ? [{ label: t.nav.process, href: '#proceso' }] : []),
+  { label: t.nav.about, href: paths.about(lang) },
+  ...(hasBlog ? [{ label: t.nav.blog, href: paths.blog(lang) }] : []),
+];
+const wa = WHATSAPP_URLS[lang];
+---
+
+<nav class:list={['nav', !isHome && 'scrolled']} data-nav data-static={isHome ? undefined : ''}>
+  <a href={isHome ? '#top' : home} class="nav-logo" aria-label={t.homeAria}>
+    <img src="/eclipxia-logo.png" alt="Eclipxia" />
+  </a>
+  <div class="nav-links">
+    {links.map((l) => <a href={l.href} class="nav-link">{l.label}</a>)}
+    <LangSwitch lang={lang} href={switchHref} />
+    <a href={wa} class="btn-pill" target="_blank" rel="noopener noreferrer">{t.nav.contact}</a>
+  </div>
+  <button type="button" class="nav-burger" data-menu-open aria-label={t.openMenu}>
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" data-mobile-menu>
+  {links.map((l) => <a href={l.href} data-menu-link>{l.label}</a>)}
+  <a href={isHome ? '#contacto' : `${home}#contacto`} data-menu-link>{t.nav.contactSection}</a>
+  <LangSwitch lang={lang} href={switchHref} />
+  <a href={wa} class="mm-btn" target="_blank" rel="noopener noreferrer" data-menu-link>{t.nav.contact}</a>
+  <button type="button" class="mm-close" data-menu-close aria-label={t.closeMenu}>&times;</button>
+</div>
+
+<script>
+  // Estado "scrolled" (solo portada) y menu movil
+  const nav = document.querySelector('[data-nav]');
+  if (nav && !nav.hasAttribute('data-static')) {
+    const onNavScroll = () => nav.classList.toggle('scrolled', window.scrollY > 24);
+    window.addEventListener('scroll', onNavScroll, { passive: true });
+    onNavScroll();
+  }
+  const menu = document.querySelector('[data-mobile-menu]');
+  const closeMenu = () => menu && menu.classList.remove('open');
+  document.querySelector('[data-menu-open]')?.addEventListener('click', () => menu && menu.classList.add('open'));
+  document.querySelectorAll('[data-menu-close], [data-menu-link]').forEach((el) => el.addEventListener('click', closeMenu));
+</script>

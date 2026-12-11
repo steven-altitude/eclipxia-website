@@ -1,0 +1,14 @@
+---
+import { getCollection } from 'astro:content';
+import CasesIndex from '../../../components/CasesIndex.astro';
+import { paths } from '../../../i18n';
+
+const casos = await getCollection('casosEn', ({ data }) => !data.draft);
+---
+
+<CasesIndex
+  lang="en"
+  casos={casos}
+  alternates={{ es: paths.cases('es'), en: paths.cases('en') }}
+  switchHref={paths.cases('es')}
+/>
