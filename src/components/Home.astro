@@ -29,6 +29,20 @@ const alternates = { es: paths.home('es'), en: paths.home('en') };
 ---
 
 <BaseLayout lang={lang} alternates={alternates} title={c.seoTitle} description={c.seoDescription} canonical={absUrl(paths.home(lang))}>
+  {lang === 'es' && (
+    <script is:inline>
+      // Visitantes con el navegador en ingles van a /en/ automaticamente, salvo que
+      // ya hayan elegido idioma (cookie lang) o sean buscadores/bots.
+      (function () {
+        try {
+          if (/(?:^|;\s*)lang=/.test(document.cookie)) return;
+          if (/bot|crawl|spider|slurp|google|bing|yandex|duckduck|baidu|facebookexternalhit|linkedin|whatsapp|telegram|preview|lighthouse|headless/i.test(navigator.userAgent)) return;
+          var l = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+          if (/^en\b/i.test(l)) location.replace('/en/' + location.hash);
+        } catch (e) {}
+      })();
+    </script>
+  )}
   <div class="page">
     <!-- scroll progress -->
     <div aria-hidden="true" class="progress" data-progress></div>
